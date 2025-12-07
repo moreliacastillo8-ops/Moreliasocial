@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Morelia — Red social (prototipo completo)</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#fff; --text:#0f1724; --muted:#6b7280; --accent:#ff7a3d;
+}
+[data-theme="dark"]{ --bg:#0b0f14; --card:#0f1720; --text:#e6eef6; --muted:#9aa3b2; }
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+.app{max-width:1100px;margin:12px auto;padding:12px}
+header{display:flex;align-items:center;gap:12px}
+.logo{display:flex;gap:10px;align-items:center}
+.logo .mark{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#ffb68c);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+h1{font-size:18px;margin:0}
+.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.card{background:var(--card);border-radius:12px;padding:12px;box-shadow:0 6px 20px rgba(16,24,40,0.06)}
+.compose{display:flex;gap:12px;align-items:flex-start}
+.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(180deg,#ffe7d6,#ffd1b3);display:flex;align-items:center;justify-content:center;font-weight:700}
+textarea{width:100%;min-height:64px;border:1px solid rgba(15,23,36,0.06);border-radius:8px;padding:8px}
+.controls{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.btn{background:transparent;border:1px solid rgba(15,23,36,0.06);padding:8px 10px;border-radius:8px;cursor:pointer}
+.btn.primary{background:var(--accent);border:none;color:white}
+main{display:grid;grid-template-columns:1fr 320px;gap:16px;margin-top:16px}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.post{border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.meta{display:flex;gap:10px;align-items:center}
+.media{max-width:100%;border-radius:10px;margin-top:4px;display:block}
+.interactions{display:flex;gap:8px;align-items:center}
+.small{font-size:13px;color:var(--muted)}
+aside .card{position:sticky;top:18px}
+.profile{display:flex;gap:12px;align-items:center}
+.profile .counts{display:flex;gap:10px}
+.lang-select, .theme-toggle{padding:6px 8px;border-radius:8px}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.fab{position:fixed;right:18px;bottom:18px;background:var(--accent);color:white;border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 24px rgba(0,0,0,0.12);z-index:999}
+.nav-bottom{display:none}
+@media(max-width:880px){main{grid-template-columns:1fr} .feed{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))} .nav-bottom{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--card);padding:8px;justify-content:space-around;border-top:1px solid rgba(15,23,36,0.06)} .fab{right:70px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <div class="logo">
+      <div class="mark">M</div>
+      <div>
+        <h1>Morelia</h1>
+        <div class="small">Prototipo completo — Local & responsive</div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <select id="lang" class="lang-select" title="Idioma"></select>
+      <button id="themeToggle" class="theme-toggle btn">Modo oscuro</button>
+      <button id="accountBtn" class="btn">Iniciar sesión / Cambiar</button>
+    </div>
+  </header>
+
+  <div style="margin-top:12px" id="mainArea">
+    <main>
+      <section>
+        <div class="card compose" id="composeCard" style="align-items:flex-start">
+          <div class="avatar" id="meAvatar">MM</div>
+          <div style="flex:1">
+            <textarea id="postText" placeholder="¿Qué quieres compartir hoy?"></textarea>
+            <div class="controls">
+              <input type="file" id="mediaInput" accept="image/*,video/*">
+              <label class="small">Privacidad:</label>
+              <select id="privacy"><option value="public">Público</option><option value="friends">Amigos</option><option value="private">Privado</option></select>
+              <label class="small">Bordes suaves</label>
+              <input type="checkbox" id="roundedToggle">
+              <button id="postBtn" class="btn primary">Publicar</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="feed" class="feed" aria-live="polite"></div>
+      </section>
+
+      <aside>
+        <div class="card">
+          <div class="profile">
+            <div class="avatar" id="profileAvatar">MM</div>
+            <div>
+              <div id="profileName" style="font-weight:700">Usuario</div>
+              <div id="profileBio" class="small">Añade una biografía en tu perfil.</div>
+              <div class="counts small" style="margin-top:8px">
+                <span id="followers">0 seguidores</span> · <span id="following">0 seguidos</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button id="editProfile" class="btn">Editar perfil</button>
+            <button id="followBtn" class="btn">Seguir</button>
+          </div>
+
+          <hr style="margin:10px 0;border:none;border-top:1px solid rgba(15,23,36,0.04)">
+
+          <div>
+            <label class="small">Control de privacidad:</label>
+            <input type="range" id="privacyRange" min="0" max="2" value="0">
+            <div class="small" id="privacyLabel">Público</div>
+          </div>
+
+          <div style="margin-top:8px">
+            <label class="small">Idioma de la interfaz</label>
+            <div class="small">(cambia arriba)</div>
+          </div>
+
+          <div class="note">Nota: versión inicial para pruebas. Todo se guarda localmente en tu navegador.</div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:700">Notificaciones</div>
+            <div class="small" id="clearNotifsBtn" style="cursor:pointer;color:var(--muted)">Limpiar</div>
+          </div>
+          <div id="notifications" style="margin-top:8px"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="fab" id="fab">+</div>
+  <div class="nav-bottom" id="navBottom">
+    <div class="small">🏠</div>
+    <div class="small">🔍</div>
+    <div class="small">➕</div>
+    <div class="small">👤</div>
+  </div>
+</div>
+
+<!-- Post template -->
+<template id="postTpl">
+  <article class="card post" data-id="">
+    <div class="meta">
+      <div class="avatar post-avatar">MM</div>
+      <div style="flex:1">
+        <div class="post-name" style="font-weight:700"></div>
+        <div class="small post-time"></div>
+      </div>
+      <div class="small post-privacy"></div>
+    </div>
+    <div class="post-body"></div>
+    <div class="interactions">
+      <button class="like btn">❤️ <span class="like-count">0</span></button>
+      <button class="comment btn">💬 <span class="comment-count">0</span></button>
+      <button class="share btn">🔗</button>
+    </div>
+    <div class="comments" style="margin-top:8px"></div>
+  </article>
+</template>
+
+<script>
+/*
+  Morelia - Single-file full prototype
+  - Todo almacenado en localStorage (usuarios, posts, follows, notifs)
+  - Responsive y funciona en móviles y desktop
+  - Funciones: login/crear cuenta, publicar texto/imagen/video, likes, comentarios,
+    seguir/seguido, privacidad, notificaciones, modo oscuro, idiomas, compartir.
+*/
+
+// Keys
+const K_USERS = 'morelia_users_v1';
+const K_STATE = 'morelia_state_v1';
+
+// Simple translations
+const LANGS = {
+  es: {name:'Español', postPlaceholder:'¿Qué quieres compartir hoy?', postBtn:'Publicar', dark:'Modo oscuro', followers:'seguidores', following:'seguidos', login:'Iniciar sesión', create:'Crear cuenta'},
+  en: {name:'English', postPlaceholder:'What do you want to share?', postBtn:'Post', dark:'Dark mode', followers:'followers', following:'following', login:'Login', create:'Sign up'},
+  fr: {name:'Français', postPlaceholder:'Que voulez-vous partager?', postBtn:'Publier', dark:'Mode sombre', followers:'abonnés', following:'abonnements', login:'Connexion', create:'Créer compte'}
+};
+
+// Default app state
+let App = {
+  users: {}, // id -> {id,name,bio,avatar,followers:[],following:[]}
+  currentUserId: null,
+  posts: [], // {id,authorId,authorName,text,media:{type,data},likes:[],comments:[],createdAt,privacy}
+  notifs: []
+};
+
+// Utilities
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6) }
+function save(){ localStorage.setItem(K_USERS, JSON.stringify(App.users)); localStorage.setItem(K_STATE, JSON.stringify({posts:App.posts,notifs:App.notifs,currentUserId:App.currentUserId})); }
+function load(){ try{ const u=JSON.parse(localStorage.getItem(K_USERS)); const s=JSON.parse(localStorage.getItem(K_STATE)); if(u)App.users=u; if(s){ App.posts=s.posts||[]; App.notifs=s.notifs||[]; App.currentUserId=s.currentUserId||null } }catch(e){ console.warn(e) } }
+function initials(name){ return (name||'US').split(' ').map(n=>n[0]||'').slice(0,2).join('').toUpperCase() }
+function timeFmt(ts){ return new Date(ts).toLocaleString(); }
+
+// Renderers
+const feedEl = document.getElementById('feed');
+function renderProfile(){
+  const u = App.currentUserId ? App.users[App.currentUserId] : null;
+  document.getElementById('profileName').textContent = u ? u.name : 'Usuario';
+  document.getElementById('profileBio').textContent = u && u.bio ? u.bio : 'Añade una biografía en tu perfil.';
+  document.getElementById('followers').textContent = (u?u.followers.length:0)+' '+LANGS[currentLang].followers;
+  document.getElementById('following').textContent = (u?u.following.length:0)+' '+LANGS[currentLang].following;
+  document.getElementById('meAvatar').textContent = u?initials(u.name):'MM';
+  document.getElementById('profileAvatar').textContent = u?initials(u.name):'MM';
+}
+
+function renderFeed(){
+  feedEl.innerHTML = '';
+  // sort newest first
+  const posts = App.posts.slice().sort((a,b)=>b.createdAt - a.createdAt);
+  for(const p of posts){
+    // privacy: skip if private and not owner
+    if(p.privacy==='private' && p.authorId !== App.currentUserId) continue;
+    const tpl = document.getElementById('postTpl').content.cloneNode(true);
+    const article = tpl.querySelector('article');
+    article.dataset.id = p.id;
+    tpl.querySelector('.post-avatar').textContent = initials(p.authorName);
+    tpl.querySelector('.post-name').textContent = p.authorName;
+    tpl.querySelector('.post-time').textContent = timeFmt(p.createdAt);
+    tpl.querySelector('.post-privacy').textContent = p.privacy;
+    const body = tpl.querySelector('.post-body');
+    if(p.text) body.appendChild(Object.assign(document.createElement('div'),{textContent:p.text}));
+    if(p.media){
+      if(p.media.type.startsWith('image')){
+        const img = document.createElement('img'); img.src = p.media.data; img.className='media'; body.appendChild(img);
+      } else if(p.media.type.startsWith('video')){
+        const v = document.createElement('video'); v.src=p.media.data; v.controls=true; v.className='media'; body.appendChild(v);
+      }
+    }
+    const likeBtn = tpl.querySelector('.like'); const likeCount = tpl.querySelector('.like-count'); likeCount.textContent = p.likes.length;
+    likeBtn.addEventListener('click', ()=>{
+      if(!App.currentUserId){ alert('Inicia sesión para interactuar'); return; }
+      if(!p.likes.includes(App.currentUserId)){ p.likes.push(App.currentUserId); addNotif(p.authorId, App.users[App.currentUserId].name + ' le dio me gusta a tu publicación'); } else { p.likes = p.likes.filter(x=>x!==App.currentUserId); }
+      save(); renderFeed(); renderNotifs();
+    });
+    const commentBtn = tpl.querySelector('.comment'); tpl.querySelector('.comment-count').textContent = p.comments.length;
+    commentBtn.addEventListener('click', ()=>{
+      if(!App.currentUserId){ alert('Inicia sesión para comentar'); return; }
+      const text = prompt('Escribe tu comentario:');
+      if(text){ p.comments.push({id:uid(),authorId:App.currentUserId,authorName:App.users[App.currentUserId].name,text,createdAt:Date.now()}); addNotif(p.authorId, App.users[App.currentUserId].name+' comentó tu publicación'); save(); renderFeed(); renderNotifs(); }
+    });
+    const shareBtn = tpl.querySelector('.share'); shareBtn.addEventListener('click', ()=>{
+      const link = location.href.split('#')[0] + '#post-'+p.id;
+      navigator.clipboard?.writeText(link).then(()=>alert('Enlace copiado al portapapeles'));
+    });
+    const commentsEl = tpl.querySelector('.comments');
+    for(const c of p.comments){
+      const d = document.createElement('div'); d.className='small'; d.textContent = c.authorName+': '+c.text; commentsEl.appendChild(d);
+    }
+    feedEl.appendChild(tpl);
+  }
+  applyRounded();
+}
+
+function applyRounded(){ const rounded = document.getElementById('roundedToggle').checked; document.querySelectorAll('.post').forEach(p=>p.style.borderRadius = rounded? '20px':'12px'); }
+
+function renderNotifs(){ const el = document.getElementById('notifications'); el.innerHTML=''; for(const n of App.notifs.slice(0,20)){ const d = document.createElement('div'); d.className='small'; d.textContent = n.text + ' · ' + new Date(n.createdAt).toLocaleString(); el.appendChild(d); } document.getElementById('clearNotifsBtn').textContent = 'Limpiar'; document.getElementById('notifCount')?.remove(); }
+
+// Notifications helper
+function addNotif(userId, text){ App.notifs.unshift({id:uid(),to:userId,text,createdAt:Date.now()}); save(); renderNotifs(); }
+
+// Posting
+document.getElementById('postBtn').addEventListener('click', async ()=>{
+  if(!App.currentUserId){ alert('Inicia sesión para publicar'); return; }
+  const text = document.getElementById('postText').value.trim();
+  const file = document.getElementById('mediaInput').files[0];
+  const privacy = document.getElementById('privacy').value;
+  if(!text && !file){ alert('Añade texto o un archivo.'); return; }
+  let media = null;
+  if(file){ media = { type: file.type, data: await toDataURL(file) }; }
+  const post = { id: uid(), authorId: App.currentUserId, authorName: App.users[App.currentUserId].name, text, media, likes:[], comments:[], createdAt: Date.now(), privacy };
+  App.posts.push(post); save(); document.getElementById('postText').value=''; document.getElementById('mediaInput').value=''; renderFeed();
+});
+
+// File -> dataURL
+function toDataURL(file){ return new Promise((res,rej)=>{ const fr = new FileReader(); fr.onload = ()=>res(fr.result); fr.onerror = rej; fr.readAsDataURL(file); }); }
+
+// Profile editing
+document.getElementById('editProfile').addEventListener('click', ()=>{
+  if(!App.currentUserId){ alert('Inicia sesión para editar tu perfil'); return; }
+  const u = App.users[App.currentUserId];
+  const name = prompt('Nombre:', u.name); if(!name) return;
+  const bio = prompt('Biografía (breve):', u.bio||'');
+  u.name = name; u.bio = bio; save(); renderProfile(); renderFeed();
+});
+
+// Follow simulation
+document.getElementById('followBtn').addEventListener('click', ()=>{
+  if(!App.currentUserId){ alert('Inicia sesión para seguir'); return; }
+  const me = App.users[App.currentUserId];
+  // For prototype we treat profile shown as 'other' user; if only one user exists, create a demo other
+  let otherId = Object.keys(App.users).find(id=>id!==App.currentUserId);
+  if(!otherId){
+    otherId = 'demo_'+uid();
+    App.users[otherId] = { id: otherId, name: 'Demo Usuario', bio:'Usuario demo', avatar:'', followers:[], following:[] };
+  }
+  const other = App.users[otherId];
+  if(me.following.includes(otherId)){ me.following = me.following.filter(x=>x!==otherId); other.followers = other.followers.filter(x=>x!==me.id); } else { me.following.push(otherId); other.followers.push(me.id); addNotif(otherId, me.name+' te empezó a seguir'); }
+  save(); renderProfile(); renderNotifs();
+});
+
+// Privacy slider
+document.getElementById('privacyRange').addEventListener('input', (e)=>{
+  const v = +e.target.value; const map = ['Público','Amigos','Privado']; document.getElementById('privacyLabel').textContent = map[v];
+});
+
+// Language and theme
+let currentLang = 'es'; const langSelect = document.getElementById('lang');
+Object.keys(LANGS).forEach(k=>{ const o = document.createElement('option'); o.value=k; o.textContent = LANGS[k].name; langSelect.appendChild(o); });
+langSelect.value = currentLang;
+langSelect.addEventListener('change', (e)=>{ currentLang = e.target.value; translate(); renderProfile(); renderFeed(); });
+
+function translate(){ document.getElementById('postText').placeholder = LANGS[currentLang].postPlaceholder; document.getElementById('postBtn').textContent = LANGS[currentLang].postBtn; document.getElementById('themeToggle').textContent = LANGS[currentLang].dark; }
+
+// Theme toggle
+document.getElementById('themeToggle').addEventListener('click', ()=>{
+  const root = document.documentElement;
+  if(root.getAttribute('data-theme')==='dark'){ root.removeAttribute('data-theme'); } else { root.setAttribute('data-theme','dark'); }
+});
+
+// Rounded
+document.getElementById('roundedToggle').addEventListener('change', applyRounded);
+
+// Fab to focus compose
+document.getElementById('fab').addEventListener('click', ()=>{ document.getElementById('postText').focus(); window.scrollTo({top:0,behavior:'smooth'}); });
+
+// Account management (create / login / switch)
+document.getElementById('accountBtn').addEventListener('click', manageAccount);
+function manageAccount(){
+  const action = prompt('Escribe: 1 para Iniciar sesión, 2 para Crear cuenta, 3 para Cambiar usuario');
+  if(action==='1'){ // login
+    const name = prompt('Nombre de usuario:');
+    if(!name) return;
+    // find user
+    const uidFound = Object.keys(App.users).find(id=>App.users[id].name === name);
+    if(uidFound){ App.currentUserId = uidFound; save(); renderAfterLogin(); } else { alert('Usuario no encontrado'); }
+  } else if(action==='2'){
+    const name = prompt('Elige un nombre de usuario:');
+    if(!name) return;
+    const id = 'u_'+uid();
+    App.users[id] = { id, name, bio:'', avatar:'', followers:[], following:[] };
+    App.currentUserId = id; save(); renderAfterLogin();
+  } else if(action==='3'){
+    // list users
+    const list = Object.values(App.users).map(u=>u.name).join('\n');
+    const choose = prompt('Usuarios:\n'+list+'\nEscribe el nombre para cambiar:');
+    if(!choose) return;
+    const found = Object.keys(App.users).find(id=>App.users[id].name===choose);
+    if(found){ App.currentUserId = found; save(); renderAfterLogin(); } else { alert('No encontrado'); }
+  }
+}
+
+function renderAfterLogin(){
+  renderProfile(); renderFeed(); renderNotifs(); alert('Sesión iniciada como: '+App.users[App.currentUserId].name);
+}
+
+// Notifications clear
+document.getElementById('clearNotifsBtn').addEventListener('click', ()=>{ App.notifs = []; save(); renderNotifs(); });
+
+// Hash handling for share links
+function handleHash(){
+  const h = location.hash.replace('#post-','');
+  if(h){
+    const p = App.posts.find(x=>x.id===h);
+    if(p) alert('Abriste enlace a publicación:\n'+(p.text||'[sin texto]'));
+  }
+}
+
+// Init default demo user if none
+function ensureDemo(){
+  if(Object.keys(App.users).length===0){
+    const id = 'u_'+uid();
+    App.users[id] = { id, name:'Morelia Usuario', bio:'Usuario de prueba', avatar:'', followers:[], following:[] };
+    App.currentUserId = id;
+  } else if(!App.currentUserId){
+    App.currentUserId = Object.keys(App.users)[0];
+  }
+}
+
+// Init
+load(); ensureDemo(); translate(); renderProfile(); renderFeed(); renderNotifs(); handleHash();
+window.Morelia = {App,save,load,renderFeed};
+</script>
+</body>
+</html>
